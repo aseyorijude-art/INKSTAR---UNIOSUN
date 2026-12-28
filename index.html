@@ -3,74 +3,219 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>INKSTAR UNIOSUN</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#151515}
-a{color:inherit;text-decoration:none}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#151515;background:#fff}
+a{color:inherit;text-decoration:none;cursor:pointer}
 .top{background:#111;color:#fff;font-size:12px;padding:8px 16px;display:flex;justify-content:space-between}
-.mast{padding:22px 16px 14px;border-bottom:4px solid #111}
-.logo{font-size:52px;font-weight:900;letter-spacing:-3px;color:#d71920;line-height:.9}
-.logo span{color:#111}.tag{font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-top:6px}
-nav{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:13px 16px;display:flex;gap:24px;font-weight:bold;font-size:14px;overflow:auto;white-space:nowrap}
-nav a:first-child{color:#d71920}
+.mast{padding:20px 16px 14px;border-bottom:4px solid #111;display:flex;justify-content:space-between;align-items:flex-end}
+.logo{font-size:52px;font-weight:900;letter-spacing:-3px;color:#d71920;line-height:.9;cursor:pointer}
+.logo span{color:#111}.tag{font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+.search{padding:10px;border:1px solid #ccc;width:210px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:13px 16px;display:flex;gap:24px;font-weight:bold;font-size:14px;overflow:auto;white-space:nowrap;z-index:5}
+nav a:hover{color:#d71920}
 .ticker{background:#d71920;color:#fff;padding:10px 16px;font-size:13px;font-weight:bold}
-.wrap{max-width:1180px;margin:auto;padding:22px 16px}
+.wrap{max-width:1180px;margin:auto;padding:22px 16px;min-height:60vh}
 .hero{display:grid;grid-template-columns:2fr 1fr;gap:26px;border-bottom:1px solid #ddd;padding-bottom:26px}
-.hero img{width:100%;height:430px;object-fit:cover}
+.hero img{width:100%;height:430px;object-fit:cover;background:#eee}
 .kicker{color:#d71920;font-weight:900;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
 h1{font-family:Georgia,serif;font-size:44px;line-height:1.05;margin:10px 0}
 h2{font-family:Georgia,serif;font-size:30px;border-top:3px solid #111;padding-top:14px}
 .lead{color:#444;font-size:17px;line-height:1.6}
-.meta{color:#777;font-size:12px;margin-top:12px}
+.meta{color:#777;font-size:12px;margin:12px 0}
 .side article{border-bottom:1px solid #e5e5e5;padding:14px 0}
 .side h3{font-family:Georgia,serif;font-size:20px;margin:6px 0}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.card img{width:100%;height:190px;object-fit:cover}
+.card img{width:100%;height:190px;object-fit:cover;background:#eee}
 .card h3{font-family:Georgia,serif;font-size:22px;margin:9px 0}
 .card p{color:#555;line-height:1.55;font-size:14px}
+.article{max-width:760px;margin:auto}
+.article img{width:100%;max-height:460px;object-fit:cover}
+.article p{font-family:Georgia,serif;font-size:19px;line-height:1.75;white-space:pre-wrap}
+input,select,textarea{width:100%;padding:13px;margin:8px 0 16px;border:1px solid #bbb;font-size:15px}
+label{font-weight:bold;font-size:14px}
+button{background:#d71920;color:#fff;border:0;padding:13px 20px;font-weight:bold;cursor:pointer}
+.full{width:100%}.black{background:#111}
+.adminbox{max-width:760px;margin:auto}
+.row{display:flex;gap:12px;align-items:center;border-top:1px solid #ddd;padding:14px 0}
+.row img{width:84px;height:64px;object-fit:cover;background:#eee}
+.row div{flex:1}
 .empty{text-align:center;padding:70px 20px;color:#666}
 footer{background:#111;color:#bbb;padding:36px 16px;margin-top:40px}
 footer b{color:#fff;font-size:28px}
-@media(max-width:760px){.logo{font-size:42px}.hero,.grid{grid-template-columns:1fr}.hero img{height:280px}h1{font-size:34px}}
+@media(max-width:760px){.logo{font-size:40px}.search{display:none}.hero,.grid{grid-template-columns:1fr}.hero img{height:280px}h1{font-size:34px}}
 </style></head><body>
+
 <div class="top"><span>Advertise with us</span><span id="date"></span></div>
-<header class="mast"><div class="logo">INK<span>STAR</span></div>
-<div class="tag">UNIOSUN &bull; Most Widely Read on Campus</div></header>
-<nav><a href="#">Home</a><a href="#">Campus</a><a href="#">Tech</a>
-<a href="#">International</a><a href="/admin">Admin</a></nav>
-<div class="ticker">BREAKING &nbsp;|&nbsp; Latest stories from Inkstar UNIOSUN</div>
+
+<header class="mast">
+<div><div class="logo" onclick="go('home')">INK<span>STAR</span></div>
+<div class="tag">UNIOSUN &bull; Most Widely Read on Campus</div></div>
+<input class="search" id="search" placeholder="Search news..." oninput="renderHome()">
+</header>
+
+<nav>
+<a onclick="filterCat('All')">Home</a>
+<a onclick="filterCat('Campus')">Campus</a>
+<a onclick="filterCat('Tech')">Tech</a>
+<a onclick="filterCat('International')">International</a>
+<a onclick="filterCat('Politics')">Politics</a>
+<a onclick="filterCat('Sports')">Sports</a>
+<a onclick="go('admin')">Admin</a>
+</nav>
+
+<div class="ticker" id="ticker">BREAKING &nbsp;|&nbsp; Latest stories from Inkstar UNIOSUN</div>
 <main class="wrap" id="app">Loading...</main>
+
 <footer><b>INKSTAR UNIOSUN</b>
 <p>Independent campus journalism covering UNIOSUN, technology and the world.</p>
-<p>&copy; 2026 Inkstar UNIOSUN</p></footer>
+<p>&copy; 2026 Inkstar UNIOSUN. All rights reserved.</p></footer>
+
 <script>
-document.getElementById("date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-function card(p){return `<article class="card"><img src="${p.image}">
-<div class="kicker">${p.category}</div><h3>${p.title}</h3>
-<p>${p.body.slice(0,120)}...</p><div class="meta">By Inkstar Reporter</div></article>`}
-function render(p){
-if(!p.length){
-document.getElementById("app").innerHTML=`<div class="empty">
-<h2 style="border:0">No stories published yet</h2>
-<p>Publish your first story from the admin page.</p></div>`;
-return;
-}
-document.getElementById("app").innerHTML=`
-<section class="hero"><article><img src="${p[0].image}">
-<div class="kicker" style="margin-top:14px">${p[0].category} &bull; Top Story</div>
-<h1>${p[0].title}</h1><p class="lead">${p[0].body.slice(0,220)}...</p>
-<div class="meta">By Inkstar Newsroom</div></article>
-<aside class="side"><div class="kicker">Latest News</div>
-${p.slice(1,5).map(x=>`<article><div class="kicker">${x.category}</div>
-<h3>${x.title}</h3></article>`).join("")}</aside></section>
-<h2>Top Stories</h2>
-<section class="grid">${p.slice(1).map(card).join("")}</section>`;
-}
-fetch("https://firestore.googleapis.com/v1/projects/inkstar-uniosun-29224/databases/(default)/documents/posts?pageSize=50&orderBy=createdAt%20desc")
-.then(r=>r.json()).then(d=>{
-render((d.documents||[]).map(x=>({
+const API="https://firestore.googleapis.com/v1/projects/inkstar-uniosun-29224/databases/(default)/documents/posts";
+const PASSWORD="inkstaruniosun2027";
+let posts=[],cat="All",loggedIn=false;
+
+document.getElementById("date").textContent=
+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function go(page){location.hash=page;route()}
+function filterCat(c){cat=c;location.hash="home";renderHome();window.scrollTo(0,0)}
+
+async function load(){
+try{
+const r=await fetch(API+"?pageSize=100&orderBy=createdAt%20desc");
+const d=await r.json();
+posts=(d.documents||[]).map(x=>({
+id:x.name.split("/").pop(),name:x.name,
 title:x.fields.title?.stringValue||"",
 category:x.fields.category?.stringValue||"News",
 image:x.fields.image?.stringValue||"",
-body:x.fields.body?.stringValue||""
-})));
-}).catch(()=>render([]));
-</script></body></html>
+body:x.fields.body?.stringValue||"",
+date:x.fields.createdAt?.timestampValue||""
+}));
+if(posts[0])document.getElementById("ticker").innerHTML=
+"BREAKING &nbsp;|&nbsp; "+esc(posts[0].title);
+}catch(e){posts=[]}
+route();
+}
+
+function card(p){return `<article class="card">
+<a onclick="openPost('${p.id}')">${p.image?`<img src="${p.image}">`:""}
+<div class="kicker">${esc(p.category)}</div><h3>${esc(p.title)}</h3></a>
+<p>${esc(p.body.slice(0,120))}...</p>
+<div class="meta">By Inkstar Reporter</div></article>`}
+
+function renderHome(){
+let list=posts;
+if(cat!=="All")list=list.filter(p=>p.category===cat);
+const q=(document.getElementById("search")?.value||"").toLowerCase();
+if(q)list=list.filter(p=>(p.title+p.body).toLowerCase().includes(q));
+
+if(!list.length){
+document.getElementById("app").innerHTML=
+`<div class="empty"><h2 style="border:0">No stories yet</h2>
+<p>Publish from Admin and your story will appear here.</p></div>`;
+return;
+}
+const p=list[0];
+document.getElementById("app").innerHTML=`
+<section class="hero"><article>
+<a onclick="openPost('${p.id}')">${p.image?`<img src="${p.image}">`:""}
+<div class="kicker" style="margin-top:14px">${esc(p.category)} &bull; Top Story</div>
+<h1>${esc(p.title)}</h1></a>
+<p class="lead">${esc(p.body.slice(0,220))}...</p>
+<div class="meta">By Inkstar Newsroom</div></article>
+
+<aside class="side"><div class="kicker">Latest News</div>
+${list.slice(1,5).map(x=>`<article><div class="kicker">${esc(x.category)}</div>
+<h3><a onclick="openPost('${x.id}')">${esc(x.title)}</a></h3></article>`).join("")}
+</aside></section>
+
+<h2>${cat==="All"?"Top Stories":cat}</h2>
+<section class="grid">${list.slice(1).map(card).join("")}</section>`;
+}
+
+function openPost(id){location.hash="post/"+id;route()}
+
+function renderPost(id){
+const p=posts.find(x=>x.id===id);
+if(!p){renderHome();return}
+document.getElementById("app").innerHTML=`
+<article class="article">
+<div class="kicker">${esc(p.category)}</div>
+<h1>${esc(p.title)}</h1>
+<div class="meta">By Inkstar Reporter &bull; ${p.date?new Date(p.date).toLocaleDateString("en-GB"):""}</div>
+${p.image?`<img src="${p.image}">`:""}
+<p>${esc(p.body)}</p>
+<button class="black" onclick="go('home')">Back to Homepage</button>
+</article>`;
+window.scrollTo(0,0);
+}
+
+function renderAdmin(){
+if(!loggedIn){
+document.getElementById("app").innerHTML=`
+<div class="adminbox"><h2>Admin Login</h2>
+<label>Password</label>
+<input id="pass" type="password" placeholder="Enter admin password">
+<button class="full" onclick="login()">Login</button>
+<p id="msg"></p></div>`;
+return;
+}
+document.getElementById("app").innerHTML=`
+<div class="adminbox"><h2>Publish News</h2>
+<label>Headline</label><input id="title" placeholder="Enter headline">
+<label>Category</label>
+<select id="category"><option>Campus</option><option>Tech</option>
+<option>International</option><option>Politics</option><option>Sports</option></select>
+<label>Picture URL</label><input id="image" placeholder="Paste image link, optional">
+<label>Full Story</label><textarea id="body" rows="10" placeholder="Write full story..."></textarea>
+<button class="full" onclick="publish()">Publish News</button>
+<p id="msg"></p>
+<h2>Published Stories</h2>
+${posts.map(p=>`<div class="row">${p.image?`<img src="${p.image}">`:""}
+<div><b>${esc(p.title)}</b><p>${esc(p.category)}</p></div>
+<button class="black" onclick="delPost('${p.name}')">Delete</button></div>`).join("")||"No stories yet."}
+</div>`;
+}
+
+function login(){
+if(document.getElementById("pass").value===PASSWORD){loggedIn=true;renderAdmin()}
+else document.getElementById("msg").textContent="Wrong password";
+}
+
+async function publish(){
+const title=document.getElementById("title").value.trim();
+const body=document.getElementById("body").value.trim();
+if(!title||!body){
+document.getElementById("msg").textContent="Headline and story are required.";return;
+}
+const data={fields:{
+title:{stringValue:title},
+category:{stringValue:document.getElementById("category").value},
+image:{stringValue:document.getElementById("image").value.trim()},
+body:{stringValue:body},
+createdAt:{timestampValue:new Date().toISOString()}
+}};
+const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+if(r.ok){await load();renderAdmin();
+document.getElementById("msg").textContent="Published successfully!";}
+else document.getElementById("msg").textContent="Failed. Check Firebase rules.";
+}
+
+async function delPost(name){
+if(!confirm("Delete this story?"))return;
+await fetch("https://firestore.googleapis.com/v1/"+name,{method:"DELETE"});
+await load();renderAdmin();
+}
+
+function route(){
+const h=location.hash.replace("#","");
+if(h==="admin")renderAdmin();
+else if(h.startsWith("post/"))renderPost(h.split("/")[1]);
+else renderHome();
+}
+window.addEventListener("hashchange",route);
+load();
+</script>
+</body></html>
