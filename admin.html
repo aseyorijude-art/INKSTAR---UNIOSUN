@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkstar Admin</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f6f6f6;margin:0;color:#111}
+header{background:#d71920;color:#fff;padding:22px;text-align:center}
+header h1{margin:0;font-size:34px;letter-spacing:-1px}
+main{max-width:780px;margin:24px auto;background:#fff;padding:22px}
+input,select,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #bbb;font-size:15px}
+button{background:#d71920;color:#fff;border:0;padding:13px 20px;font-weight:bold;cursor:pointer;width:100%}
+#panel{display:none}
+.post{display:flex;gap:12px;border-top:1px solid #ddd;padding:14px 0;align-items:center}
+.post img{width:84px;height:64px;object-fit:cover;background:#eee}
+.post div{flex:1}.delete{background:#111;width:auto;padding:9px 14px}
+label{font-weight:bold;font-size:14px}
+</style></head><body>
+<header><h1>INKSTAR ADMIN</h1><p>Authorised access only</p></header>
+<main>
+<section id="login">
+<h2>Admin Login</h2>
+<label>Password</label>
+<input id="pass" type="password" placeholder="Enter admin password">
+<button onclick="login()">Login</button>
+<p id="loginMsg"></p>
+</section>
+
+<section id="panel">
+<h2>Publish News</h2>
+<label>Headline</label>
+<input id="title" placeholder="Enter news headline">
+<label>Category</label>
+<select id="category">
+<option>Campus</option>
+<option>Tech</option>
+<option>International</option>
+</select>
+<label>Picture URL</label>
+<input id="image" placeholder="Paste image link, optional">
+<label>Full Story</label>
+<textarea id="body" rows="10" placeholder="Write the full news here..."></textarea>
+<button onclick="postNews()">Publish News</button>
+<p id="msg"></p>
+
+<h2>Published Stories</h2>
+<div id="posts">Loading...</div>
+</section>
+</main>
+<script>
+const API="https://firestore.googleapis.com/v1/projects/inkstar-uniosun-29224/databases/(default)/documents/posts";
+
+function login(){
+ if(document.getElementById("pass").value==="inkstaruniosun2027"){
+  document.getElementById("login").style.display="none";
+  document.getElementById("panel").style.display="block";
+  loadPosts();
+ }else{
+  document.getElementById("loginMsg").textContent="Wrong password";
+ }
+}
+
+async function postNews(){
+ const title=document.getElementById("title").value.trim();
+ const body=document.getElementById("body").value.trim();
+ if(!title||!body){
+  document.getElementById("msg").textContent="Headline and story are required.";
+  return;
+ }
+ const data={fields:{
+  title:{stringValue:title},
+  category:{stringValue:document.getElementById("category").value},
+  image:{stringValue:document.getElementById("image").value.trim()},
+  body:{stringValue:body},
+  createdAt:{timestampValue:new Date().toISOString()}
+ }};
+ const r=await fetch(API,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(data)
+ });
+ document.getElementById("msg").textContent=r.ok?"Published successfully!":"Failed to publish. Check Firebase rules.";
+ if(r.ok){
+  document.getElementById("title").value="";
+  document.getElementById("image").value="";
+  document.getElementById("body").value="";
+  loadPosts();
+ }
+}
+
+async function loadPosts(){
+ const r=await fetch(API+"?pageSize=100&orderBy=createdAt%20desc");
+ const d=await r.json();
+ document.getElementById("posts").innerHTML=(d.documents||[]).map(x=>`
+ <div class="post">
+  <img src="${x.fields.image?.stringValue||"https://picsum.photos/200/150"}">
+  <div><b>${x.fields.title?.stringValue||""}</b>
+  <p>${x.fields.category?.stringValue||""}</p></div>
+  <button class="delete" onclick="deletePost('${x.name}')">Delete</button>
+ </div>`).join("")||"No stories yet.";
+}
+
+async function deletePost(name){
+ if(!confirm("Delete this story?"))return;
+ await fetch("https://firestore.googleapis.com/v1/"+name,{method:"DELETE"});
+ loadPosts();
+}
+</script>
+</body></html>
